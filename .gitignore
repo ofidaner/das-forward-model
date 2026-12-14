@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+outputs/
+results/
+figures/*.png
+figures/*.pdf
+figures/manifest.json
+figures/MANIFEST.md
+*.egg-info/
+.DS_Store

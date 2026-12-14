@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "das-forward-model"
+version = "1.0.0"
+description = "Mechanistic DAS/DTS forward model for multiphase wells"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Onur Fidaner" }]
+license = { text = "MIT" }
+dependencies = ["numpy>=1.26", "scipy>=1.11", "matplotlib>=3.8", "pandas>=2.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/das"]

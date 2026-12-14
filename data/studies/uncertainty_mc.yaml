@@ -1,0 +1,78 @@
+# Forward-model measurement-accuracy uncertainty study (paper section 'Accuracy and noise limits of the acoustic prediction').
+#
+# Input file for the uncertainty study. One run of
+# scripts/run_uncertainty_mc.py reads this, propagates the two uncertainty
+# groups through the acoustic chain (Wood c_m -> Korteweg c_t), and writes the
+# tidy CSV artifact(s) the figures are rendered from. Edit ranges here; the
+# config path + its SHA-256 are recorded in every artifact's provenance.
+study: uncertainty_mc
+description: >
+  Void-fraction resolution Delta f_g = Delta c_t / |d c_t/d f_g| vs void
+  fraction, with the physics-input group and DAS-measurement group kept
+  separate. Answers "how accurate is multiphase DAS expected to be" as a
+  method-accuracy envelope (the f-k result is synthetic-side; the measured
+  product is FBE energy, not phase).
+
+# Backdrop operating point: a validated case is solved and its mid-node phase
+# properties (rho_g, rho_L, c_g, c_L, geometry) are frozen, then f_g is swept.
+base_case: sagar1991
+
+void_fraction: {min: 0.005, max: 0.9, n: 100}
+
+# Group (i) physics-input -- fractional bands (MC 1-sigma at the frozen node; OAT per node).
+# Basis:
+#  Gas: the model's c_g = sqrt(1.28 Z R T g_c/M) with DAK Z is BIASED vs a reference EOS
+#    (scripts/p01/gas_sound_speed_check.py -> results/p01_gas_sound_speed_check.md, lean + medium
+#    synthetic gases at the cases' free-gas nodes). In the model K_g = rho_g c_g^2 = 1.28 p exactly (Z
+#    cancels), so the c_g and rho_g errors are correlated: the study samples ONE gas-stiffness band
+#    (K_g_band_psia, speed-equivalent sqrt(K_model/K_ref) - 1, i.e. c_g at fixed rho_g) and a density band
+#    (rho_g_band_psia, rho_g at fixed K_g, entering only through the mixture density). Band = max |bias| in
+#    each pressure bin, rounded up. Above 1,000 psia the K_g bias is one-signed (model stiffness LOW by
+#    6-18%): a bias envelope of known sign, entered as a symmetric band (conservative). SG ~1 gas (the
+#    Sagar case input is SG 1.04) is outside the checked compositions (rich rows: +5 to +6% at 0-500 psia,
+#    two-phase in the fixed-composition EOS above). Below 1,000 psia the band is therefore 6% (covers the
+#    case's own rich gas; lean/medium envelope alone would give 3%). The fixed
+#    k = 1.28 suits a lean gas (HEOS K/p ~1.27) and is high for a rich one (~1.15).
+#    Step bands [p_lo_psia, frac].
+#    Qualitative support: Thomas, Hankinson & Phillips (1970, SPE-2579-PA).
+#  c_L: Batzle-Wang dead-oil sound speed RMS ~6% (Loranger et al. 2018), live oil worse (Han & Batzle
+#    2000) -> take 10% for the oil; oil carries <=34% of the liquid compressibility in the Sagar case ->
+#    3.4%; brine ~1% (Lebedev et al. 2014 confirm B-W) -> RSS 3.5%, rounded to 4%.
+#  rho_L: brine correlations <=0.5%, B-W oil density ~3% with oil <=13% of the liquid -> ~1%.
+physics_inputs:
+  K_g_band_psia: [[0, 0.06], [1000, 0.08], [1500, 0.16], [2000, 0.18]]
+  rho_g_band_psia: [[0, 0.03], [500, 0.07], [1000, 0.10], [1500, 0.11]]
+  c_L_frac: 0.04
+  rho_L_frac: 0.01
+
+# Group (i) wall model -- DERIVED bracket (not assumed). For each operating point the
+# quasi-static layered/coupled tube-wave model (das.physics.tube_wall) is evaluated over
+# this modulus envelope x {annulus fluids below, at local p,T} x {bonded, debonded casing} x
+# {axially free, constrained tubing (exact Lame wall)};
+# the deviation of the tubing-mode speed from Eq. 9 gives (lo, hi). Sensitivity envelope:
+# cement Young's modulus and formation shear modulus spanning soft to stiff.
+# (See docs/derivations/tube_wave_wall_compliance.md.)
+# Annulus: the synthetic production cases assume a gas-filled (pumped-off) annulus, for which the tubing mode stays within about 1% of Eq. 9. A liquid or partly gas-cut
+# annulus hybridizes the two modes (results/p01_wall_compliance.md section D: -7.5% to +8.3% near 0.13%
+# annulus gas) and is stated as a coupling caveat, not sampled.
+wall:
+  annulus: [gas]
+  E_cement_gpa: [1, 3, 7, 15]
+  nu_cement: 0.2
+  mu_rock_gpa: [1, 3, 7, 15]
+  nu_rock: 0.25
+
+# Group (ii) DAS-measurement -- deterministic bands (fractional of c_t).
+# Absolute optical/strain calibration is ABSENT by design: the f-k V slope is
+# invariant to an overall amplitude scale (a strength of the method, not an omission).
+# Estimator term: SPEED-DEPENDENT, from the speed-range study
+# (scripts/p01/speed_range.py -> results/p01_speed_range.csv; Eq. 15 stack 3/T..31 Hz, 8 x 16
+# zero-padding, 50 realizations per speed). RMS relative error of the estimate at the stated gauge
+# and white-noise SNR (full-band per-sample SNR; in-band +9.3 dB), interpolated in log c_t between
+# 3,830 and 232 ft/s. Gauge = 10 m (32.8 ft), the common interrogator default and the conservative
+# case at slow speeds. It contains the gauge taper, spatial sampling and grid effects.
+das_measurement:
+  depth_cal_frac: 0.015       # locus->MD calibration systematic (~1:1 on c_t)
+  estimator: {table: results/p01_speed_range.csv, gauge_ft: 32.8, snr_db: 0}
+
+monte_carlo: {n_samples: 4000, seed: 20260618}

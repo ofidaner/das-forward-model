@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and this archived release."
+title: "das-forward-model: mechanistic DAS/DTS forward model for multiphase wells"
+type: software
+authors:
+  - family-names: Fidaner
+    given-names: Onur
+version: 1.0.0
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/ofidaner/das-forward-model"
+doi: "10.5281/zenodo.25176551"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Fidaner
+      given-names: Onur
+  title: "A Mechanistic Forward Model Mapping Wellbore Multiphase Flow to Distributed Temperature and Acoustic Sensing"
+  journal: "SPE Journal"
+  status: submitted
+  year: 2026

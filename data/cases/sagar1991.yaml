@@ -1,0 +1,48 @@
+# Wellbore-solver case: Hasan-Kabir Ch 6 Field Example (Sagar et al. 1991).
+# Two-phase production, coupled P-T march. Table 6.1 fluid-temperature validation case.
+# Source: Hasan & Kabir (2018), Ch 6; Sagar et al. (1991).
+#
+# Units: diameters in inches, inclination in degrees from horizontal
+# (90 = vertical), wellhead pressure in psig. See src/das/io/wellcase.py.
+
+case:
+  name: Sagar1991
+  description: >-
+    Hasan-Kabir Ch 6 Field Example (Sagar et al. 1991) -- two-phase production,
+    coupled top-down P / bottom-up T march. Validates L_R + relaxation + loop.
+  well_type: production
+
+geometry:
+  md_total_ft: 5355.0
+  n_segments: 40
+  inclination_deg: 90.0
+
+boundary:
+  p_wh_psig: 113.0
+  thermal:
+    T_surface_degF: 76.0           # undisturbed formation T at surface (T_ewh)
+    T_bottomhole_degF: 108.0       # T_eibh = T_fbh
+    production_time_hr: 158.0
+    k_e: 1.40                      # formation conductivity, Btu/(hr ft degF)
+    diffusivity_ft2_hr: 0.04
+    cp: 0.947                      # fluid heat capacity, Btu/(lbm degF)
+    U_to: 9.79                     # overall HTC, Btu/(hr ft^2 degF); anchored
+    # annulus props (k_a, rho_a, cp_a, mu_a, beta_a) absent -> U_to anchored,
+    # not computed (not published; see wellbore.py _compute_U_to docstring).
+
+completion:
+  d_ti_in: 2.875
+  d_to_in: 3.00
+  d_ci_in: 6.46
+  d_co_in: 7.00
+  d_wb_in: 9.00
+
+fluids:
+  api: 34.3
+  gamma_g: 1.04
+  gamma_w: 1.01
+
+rates:
+  q_oil_stbd: 59.0
+  q_water_stbd: 542.0
+  q_gas_mscfd: 41.0

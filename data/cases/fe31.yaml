@@ -1,0 +1,39 @@
+# Wellbore-solver case: Hasan-Kabir Field Example 3.1.
+# 5,151 ft vertical oil well, isothermal pressure traverse (validation case).
+# Source: Hasan & Kabir (2018), Ch 3, Field Example 3.1.
+#
+# Units: diameters in inches, inclination in degrees from horizontal
+# (90 = vertical), wellhead pressure in psig. See src/das/io/wellcase.py.
+
+case:
+  name: FE3.1
+  description: >-
+    Hasan-Kabir Field Example 3.1 -- 5,151 ft vertical oil well, isothermal
+    production pressure traverse. Validates rate->velocity, regime, gradient.
+  well_type: production
+
+geometry:
+  md_total_ft: 5151.0
+  n_segments: 40
+  inclination_deg: 90.0
+
+boundary:
+  p_wh_psig: 505.0
+  isothermal_T_degF: 120.0     # book under-specifies T; calibrated (see wellbore notes)
+
+completion:
+  d_ti_in: 2.99
+  d_to_in: 3.5
+  d_ci_in: 6.0
+  d_co_in: 6.625
+  d_wb_in: 8.0
+
+fluids:
+  api: 23.0
+  gamma_g: 0.80
+  gamma_w: 1.0
+
+rates:
+  q_oil_stbd: 1140.0
+  q_water_stbd: 0.0
+  q_gas_mscfd: 513.0           # GOR 450 scf/STB * 1140 STB/D / 1000
